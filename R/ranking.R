@@ -60,14 +60,6 @@ rank_data <- function(data, rank_var, groups = character(), method = "min_rank",
     )
   }
   
-  #select ranking direction
-  x <- if(direction == "descending"){
-    #browser()
-   desc(.data[[rank_var]])
-  }else{
-    .data[[rank_var]]
-  }
-  
   #apply the selected ranking function
   rank_fun <- switch(
     method,
