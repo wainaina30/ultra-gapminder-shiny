@@ -78,9 +78,17 @@ rank_data <- function(data, rank_var, groups = character(), method = "min_rank",
     cume_dist = dplyr::cume_dist,
     ntile = function(x) dplyr::ntile(x, n = n)
   )
+  
+  #rank inside data masking mutate function 
   data <- dplyr::mutate(
     data,
-    "{output}" := rank_fun(x)
+    "{output}" := rank_fun(
+      if(direction == "descending"){
+        dplyr::desc(.data[[rank_var]])
+      }else{
+        .data[[rank_var]]
+      }
+    )
   )
   
   #return ungrouped result
