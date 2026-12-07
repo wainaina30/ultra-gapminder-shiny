@@ -86,7 +86,138 @@ ui <- fluidPage(
          placeholder = "rank in ascending or descending.."
        )
      )
-    )
+    ),
+   conditionalPanel(
+     condition = "input.main_tabs == 'window functions' ",
+     h4("Window Function Explorer"),
+     
+     #window category
+     selectInput(
+       inputId = "window_category",
+       label = "Window function category",
+       choices = c(
+         "Ranking",
+         "Lag/Lead",
+         "Growth",
+         "Cumulative",
+         "Rolling",
+         "Comparison"
+       )
+     ),
+     hr(),
+     h4("Window options"),
+     selectizeInput(
+       inputId = "window_var",
+       label = "variable",
+       choices = c(
+         "lifeExp",
+         "pop",
+         "gdpPercap"
+       ),
+       selected = "lifeExp"
+     ),
+     selectizeInput(
+       "window_groups",
+       "Group_by",
+       choices = names(gapminder),
+       selected = "year"
+     )
+   ),
+   
+   #Lag and Leads controls 
+   conditionalPanel(
+     condition = "
+     input.window.category == 'Lag/Lead'",
+     h4("Offset options"),
+     selectInput(
+       "offset_method",
+       "offset_method",
+       choices = c('lag', 'lead')
+     ),
+     numericInput(
+       "offset_n",
+       "Number of observations",
+       value = 1,
+       min = 1
+     )
+   ),
+   
+   #Growth controls 
+   conditionalPanel(
+     condition = "input.window_category == 'Growth'",
+     h4("Growth options"),
+     
+     selectInput(
+       "growth_method",
+       "Growth calculations",
+       choices = c(
+         "Absolute change",
+         "Percentage change",
+         "Annualized growth"
+       )
+     )
+   ),
+   
+   #Cumualtive controls 
+   conditionalPanel(
+     condition = "input.window_category == 'Cumulative'",
+     
+     h4("Cumulative options"),
+     selectInput(
+       "cumulative_method",
+       "Calculation",
+       choices = c(
+         "Cumulative sum",
+         "Cumulative mean",
+         "Cumulative minimum",
+         "Cumulative maximum"
+       )
+     )
+   ),
+   
+   #Rolling controls 
+   conditionalPanel(
+     condition = "input.window_category == 'Rolling'",
+     h4("Rolling options"),
+     
+     selectInput(
+       "rolling_method",
+       "Calculation",
+       choices = c(
+         "Rolling mean",
+         "Rolling median",
+         "Rolling standard deviation",
+         "Rolling maximum",
+         "Rolling minimum"
+       )
+     ),
+     
+     numericInput(
+       "rolling_window",
+       "Window size",
+       value = 3,
+       min = 2
+     )
+   ),
+   
+   #comparison controls
+   conditionalPanel(
+     condition = "input.window_category == 'Comparison'",
+     h4("Comparison controls"),
+     
+     selectInput(
+       "comparison_method",
+       "comparison method",
+       choices = c(
+         "Group mean",
+         "Group median",
+         "Group standard deviation",
+         "Z-score",
+         "Difference from group mean"
+       )
+     )
+   )
+   
   ),
 
     mainPanel(
@@ -115,11 +246,49 @@ ui <- fluidPage(
           "Ranking",
           h4("Ranking Results"),
           DTOutput("ranking_table")
+        ),
+        tabPanel(
+          "window Functions",
+          h3("Window functions explorer"),
+          tabsetPanel(
+            id = "window_tabs",
+            
+            tabPanel(
+              "Lag/Lead",
+              br(),
+              DTOutput("offset_table")
+            ),
+            
+            tabPanel(
+              "Growth",
+              br(),
+              DTOutput("growth_table")
+            ),
+            
+            tabPanel(
+              "Cumulative",
+              br(),
+              DTOutput("cumulative_table")
+            ),
+            
+            tabPanel(
+              "Rolling",
+              br(),
+              DTOutput("rolling_table")
+            ),
+            
+            tabPanel(
+              "Comparison",
+              br(),
+              DTOutput("comparison_table")
+            )
+          )
+          
+          
         )
         
         )
       )
-      
     )
   )
 
