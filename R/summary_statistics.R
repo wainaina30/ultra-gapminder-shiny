@@ -641,7 +641,7 @@ perform_moct <- function(data,vars ,groups = character(), exclude = "year"){
     )
   
 }
-
+   
 
 #info table numeric cols 
 #error: returns Na for possible outliers and other cols 
