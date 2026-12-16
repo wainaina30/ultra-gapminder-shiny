@@ -10,300 +10,290 @@ ui <- fluidPage(
   sidebarLayout(
     sidebarPanel(
       
-      #sidebar for Filter Data and Summary statistics 
+      #sidebar for Data Exploration and Descriptive statistics 
       conditionalPanel(
         condition = 
-      "input.main_tabs == 'Filter Data' || input.main_tabs == 'Summary statistics'",
-      
-      selectizeInput(
-        inputId = "continent", 
-        label  = "continent",
-        choices = unique(gapminder$continent),
-        selected = "All"
-      ),
-      selectizeInput(
-        inputId = "groups", 
-        label= "Group by", 
-        choices = names(gapminder),
-        multiple = TRUE,
-        options = list(
-          placeholder = "Select grouping variables..."
+          "input.main_tabs == 'Data Exploration' || input.main_tabs == 'Descriptive statistics'",
+        
+        selectizeInput(
+          inputId = "continent", 
+          label  = "continent",
+          choices = unique(gapminder$continent),
+          selected = "All"
+        ),
+        selectizeInput(
+          inputId = "groups", 
+          label= "Group by", 
+          choices = names(gapminder),
+          multiple = TRUE,
+          options = list(
+            placeholder = "Select grouping variables..."
+          )
+        ),
+        selectizeInput(
+          inputId = "variables",
+          label = "variables",
+          choices = names(gapminder),
+          multiple = T,
+          options = list(
+            placeholder = "Select variable"
+          )
         )
       ),
-      selectizeInput(
-        inputId = "variables",
-        label = "variables",
-        choices = names(gapminder),
-        multiple = T,
-        options = list(
-          placeholder = "Select variable"
+      
+      
+      # Sidebar for Window Functions
+      conditionalPanel(
+        condition = "input.main_tabs == 'window_functions'",
+        
+        h4("Window Function Explorer"),
+        
+        # Common settings for all window functions
+        selectizeInput(
+          "window_var",
+          "Variable",
+          choices = c("lifeExp", "pop", "gdpPercap"),
+          selected = "lifeExp"
+        ),
+        
+        selectizeInput(
+          "window_groups",
+          "Group by",
+          choices = names(gapminder),
+          selected = "year",
+          multiple = TRUE
+        ),
+        
+        hr(),
+        
+        # Ranking settings
+        conditionalPanel(
+          condition = "input.window_tabs == 'ranking'",
+          
+          h4("Ranking options"),
+          
+          selectInput(
+            "ranking_method",
+            "Ranking method",
+            choices = c(
+              "min_rank",
+              "dense_rank",
+              "row_number",
+              "percent_rank",
+              "cume_dist",
+              "ntile"
+            )
+          ),
+          
+          selectizeInput(
+            "ranking_variable",
+            "Ranking variable",
+            choices = names(gapminder)
+          ),
+          
+          selectizeInput(
+            "ranking_groups",
+            "Ranking groups",
+            choices = names(gapminder),
+            multiple = TRUE
+          ),
+          
+          selectInput(
+            "ranking_direction",
+            "Direction",
+            choices = c("descending", "ascending")
+          )
+        ),
+        
+        # Lag/Lead settings
+        conditionalPanel(
+          condition = "input.window_tabs == 'lag_lead'",
+          
+          h4("Offset options"),
+          
+          selectInput(
+            "offset_method",
+            "Offset method",
+            choices = c("lag", "lead")
+          ),
+          
+          numericInput(
+            "offset_n",
+            "Number of observations",
+            value = 1,
+            min = 1
+          )
+        ),
+        
+        # Growth settings
+        conditionalPanel(
+          condition = "input.window_tabs == 'growth'",
+          
+          h4("Growth options"),
+          
+          selectInput(
+            "growth_method",
+            "Growth calculations",
+            choices = c(
+              "Absolute change",
+              "Percentage change",
+              "Annualized growth"
+            )
+          )
+        ),
+        
+        # Cumulative settings
+        conditionalPanel(
+          condition = "input.window_tabs == 'cumulative'",
+          
+          h4("Cumulative options"),
+          
+          selectInput(
+            "cumulative_method",
+            "Calculation",
+            choices = c(
+              "Cumulative sum",
+              "Cumulative mean",
+              "Cumulative minimum",
+              "Cumulative maximum"
+            )
+          )
+        ),
+        
+        # Rolling settings
+        conditionalPanel(
+          condition = "input.window_tabs == 'rolling'",
+          
+          h4("Rolling options"),
+          
+          selectInput(
+            "rolling_method",
+            "Calculation",
+            choices = c(
+              "Rolling mean",
+              "Rolling median",
+              "Rolling standard deviation",
+              "Rolling maximum",
+              "Rolling minimum"
+            )
+          ),
+          
+          numericInput(
+            "rolling_window",
+            "Window size",
+            value = 3,
+            min = 2
+          )
+        ),
+        
+        # Comparison settings
+        conditionalPanel(
+          condition = "input.window_tabs == 'comparison'",
+          
+          h4("Comparison options"),
+          
+          selectInput(
+            "comparison_method",
+            "Comparison method",
+            choices = c(
+              "Group mean",
+              "Group median",
+              "Group standard deviation",
+              "Z-score",
+              "Difference from group mean"
+            )
+          )
         )
       )
-   ),
-   #separate sidebar for ranking
-   conditionalPanel(
-     condition = "input.main_tabs == 'Ranking'",
-     h4("Ranking options"),
-     
-     selectizeInput(
-       inputId = "ranking_method",
-       label = "Ranking",
-       choices = c(
-         "min_rank",
-         "dense_rank",
-         "row_number",
-         "percent_rank",
-         "cume_dist",
-         "ntile"
-       ),
-       options = list(
-         placeholder = "Select ranking method"
-       )
-     ),
-     selectizeInput(
-       inputId = "ranking_variable",
-       label = "variables",
-       choices = names(gapminder),
-       multiple = F,
-       options = list(
-         placeholder = "Select variable"
-       )
-     ),
-     selectizeInput(
-       inputId = "ranking_groups", 
-       label= "Group by", 
-       choices = names(gapminder),
-       multiple = TRUE,
-       options = list(
-         placeholder = "Select grouping variables..."
-       )
-     ),
-     selectizeInput(
-       inputId = "ranking_direction",
-       label = "Direction",
-       choices = c( "descending","ascending"),
-       options = list(
-         placeholder = "rank in ascending or descending.."
-       )
-     )
+      
     ),
-   conditionalPanel(
-     condition = "input.main_tabs == 'window functions' ",
-     h4("Window Function Explorer"),
-     
-     #window category
-     selectInput(
-       inputId = "window_category",
-       label = "Window function category",
-       choices = c(
-         "Ranking",
-         "Lag/Lead",
-         "Growth",
-         "Cumulative",
-         "Rolling",
-         "Comparison"
-       )
-     ),
-     hr(),
-     h4("Window options"),
-     selectizeInput(
-       inputId = "window_var",
-       label = "variable",
-       choices = c(
-         "lifeExp",
-         "pop",
-         "gdpPercap"
-       ),
-       selected = "lifeExp"
-     ),
-     selectizeInput(
-       "window_groups",
-       "Group_by",
-       choices = names(gapminder),
-       selected = "year"
-     )
-   ),
-   
-   #Lag and Leads controls 
-   conditionalPanel(
-     condition = "
-     input.window.category == 'Lag/Lead'",
-     h4("Offset options"),
-     selectInput(
-       "offset_method",
-       "offset_method",
-       choices = c('lag', 'lead')
-     ),
-     numericInput(
-       "offset_n",
-       "Number of observations",
-       value = 1,
-       min = 1
-     )
-   ),
-   
-   #Growth controls 
-   conditionalPanel(
-     condition = "input.window_category == 'Growth'",
-     h4("Growth options"),
-     
-     selectInput(
-       "growth_method",
-       "Growth calculations",
-       choices = c(
-         "Absolute change",
-         "Percentage change",
-         "Annualized growth"
-       )
-     )
-   ),
-   
-   #Cumualtive controls 
-   conditionalPanel(
-     condition = "input.window_category == 'Cumulative'",
-     
-     h4("Cumulative options"),
-     selectInput(
-       "cumulative_method",
-       "Calculation",
-       choices = c(
-         "Cumulative sum",
-         "Cumulative mean",
-         "Cumulative minimum",
-         "Cumulative maximum"
-       )
-     )
-   ),
-   
-   #Rolling controls 
-   conditionalPanel(
-     condition = "input.window_category == 'Rolling'",
-     h4("Rolling options"),
-     
-     selectInput(
-       "rolling_method",
-       "Calculation",
-       choices = c(
-         "Rolling mean",
-         "Rolling median",
-         "Rolling standard deviation",
-         "Rolling maximum",
-         "Rolling minimum"
-       )
-     ),
-     
-     numericInput(
-       "rolling_window",
-       "Window size",
-       value = 3,
-       min = 2
-     )
-   ),
-   
-   #comparison controls
-   conditionalPanel(
-     condition = "input.window_category == 'Comparison'",
-     h4("Comparison controls"),
-     
-     selectInput(
-       "comparison_method",
-       "comparison method",
-       choices = c(
-         "Group mean",
-         "Group median",
-         "Group standard deviation",
-         "Z-score",
-         "Difference from group mean"
-       )
-     )
-   )
-   
-  ),
-
+    
     mainPanel(
       tabsetPanel(
         id = "main_tabs",
-        #tabpanel for filter data
+        
+        # Data Exploration
         tabPanel(
-          "Filter Data",
+          "Data Exploration",
           DTOutput("data_filtbycont"),
-          
           h4("Variable information"),
           DTOutput("variable_info_filt")
         ),
         
-        #tabpanel for summary statistics 
+        # Descriptive statistics
         tabPanel(
-          "Summary statistics",
+          "Descriptive statistics",
           DTOutput("data_groups"),
-          
           h4("Variable information"),
           DTOutput("variable_info_summary")
         ),
         
-        #tabpanel for ranking
+        # Window Functions
         tabPanel(
-          "Ranking",
-          h4("Ranking Results"),
-          DTOutput("ranking_table")
-        ),
-        tabPanel(
-          "window Functions",
-          h3("Window functions explorer"),
+          "Window Functions",
+          value = "window_functions",
+          
+          h3("Window Functions Explorer"),
+          
           tabsetPanel(
             id = "window_tabs",
             
             tabPanel(
+              "Ranking",
+              value = "ranking",
+              h4("Ranking Results"),
+              DTOutput("ranking_table")
+            ),
+            
+            tabPanel(
               "Lag/Lead",
-              br(),
+              value = "lag_lead",
               DTOutput("offset_table")
             ),
             
             tabPanel(
               "Growth",
-              br(),
+              value = "growth",
               DTOutput("growth_table")
             ),
             
             tabPanel(
               "Cumulative",
-              br(),
+              value = "cumulative",
               DTOutput("cumulative_table")
             ),
             
             tabPanel(
               "Rolling",
-              br(),
+              value = "rolling",
               DTOutput("rolling_table")
             ),
             
             tabPanel(
               "Comparison",
-              br(),
+              value = "comparison",
               DTOutput("comparison_table")
             )
           )
-          
-          
-        )
-        
         )
       )
     )
   )
+)
+
 
 
   
 server <- function(input, output, session) {
   
-  #reactive for filter data
+  #reactive for Data Exploration
   filtered_data<- reactive({
     req(input$continent)
     dplyr::filter(gapminder,continent == input$continent)
     })
   
   
-  #reactive for summary statistics 
+  #reactive for Descriptive statistics 
   grouped_stats <- reactive({
     
     req(
@@ -331,7 +321,7 @@ server <- function(input, output, session) {
           "only one observation.",
           "Please select fewer grouping or choose variables",
           "that produce larger groups to calculate",
-          "meaningful summary statistics"
+          "meaningful Descriptive statistics"
         )
       )
     )
@@ -375,7 +365,7 @@ ranking_reactive <- reactive({
           "only one observation.",
           "Please select fewer grouping or choose variables",
           "that produce larger groups to calculate",
-          "meaningful summary statistics"
+          "meaningful Descriptive statistics"
         )
       )
     )
